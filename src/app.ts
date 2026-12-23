@@ -3,18 +3,19 @@ import cors from "cors"
 import { rateLimit } from "express-rate-limit"
 import { auth_service } from "./module/auth/auth.service"
 import { create_auth_router } from "./module/auth/auth.controller"
-import type { IUserRepository } from "./database/repository/user.repository"
+import user_router from "./module/user/user.controller"
 import type { send_code } from "./common/service/email.service"
+import type { verify_google } from "./common/service/google.service"
 import { success_response } from "./common/exception/success.response"
 import { global_error_handler, route_not_found } from "./common/middleware/error.middleware"
 
 interface IAppOptions {
-    users: IUserRepository
     send_code: send_code
+    verify_google: verify_google
     request_limit?: number
 }
 
-export const create_app = ({ users, send_code, request_limit = 100 }: IAppOptions) => {
+export const create_app = ({ send_code, verify_google, request_limit = 300 }: IAppOptions) => {
     const app = express()
 
     app.use(cors())
@@ -28,7 +29,8 @@ export const create_app = ({ users, send_code, request_limit = 100 }: IAppOption
     app.get("/", (_req: Request, res: Response) => {
         success_response({ res, message: "Server is running" })
     })
-    app.use("/auth", create_auth_router(new auth_service(users, send_code)))
+    app.use("/auth", create_auth_router(new auth_service(send_code, verify_google)))
+    app.use("/users", user_router)
 
     app.use(route_not_found)
     app.use(global_error_handler)

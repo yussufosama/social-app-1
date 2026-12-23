@@ -13,6 +13,7 @@ const env_schema = z.object({
     REFRESH_SECRET: z.string().min(32),
     EMAIL_USER: z.string().default(""),
     EMAIL_PASS: z.string().default(""),
+    GOOGLE_CLIENT_ID: z.string().default(""),
 }).refine((data) => data.ACCESS_SECRET !== data.REFRESH_SECRET, {
     message: "must be different from ACCESS_SECRET",
     path: ["REFRESH_SECRET"],
@@ -33,4 +34,5 @@ export const env = {
     refresh_secret: result.data.REFRESH_SECRET,
     email_user: result.data.EMAIL_USER,
     email_pass: result.data.EMAIL_PASS,
+    google_client_id: result.data.GOOGLE_CLIENT_ID,
 }
